@@ -12,10 +12,22 @@ set -euo pipefail
 source "$(dirname "$0")/env.sh"
 cd "$ROOT"
 
-# SHA-256 of the release signing certificate (every release since v0.2.0).
-# An APK signed with another key can't upgrade existing installs.
-RELEASE_CERT_SHA256=b50b74b2032f8bf1f643815dacb248c97960f468f8c65ae1e7c24691bc18c0b2
+# SHA-256 of the release signing certificate, pinned in scripts/release-cert.sha256
+# (scripts/make-release-key.sh writes it). An APK signed with another key can't
+# upgrade existing installs.
+[ -s scripts/release-cert.sha256 ] ||
+  die "scripts/release-cert.sha256 is missing: run scripts/make-release-key.sh first"
+RELEASE_CERT_SHA256="$(tr -d ' \r\n' < scripts/release-cert.sha256)"
 GRADLE="./gradlew ${GRADLE_FLAGS:-}"
+
+# The remote releases are published to: `git config release.remote`, else origin.
+REMOTE="$(git config --get release.remote || echo origin)"
+REPO="$(git remote get-url "$REMOTE" | sed -E 's#^(https://github\.com/|git@github\.com:)##; s#\.git$##')"
+[ -n "$REPO" ] || die "can't read the GitHub repository of remote $REMOTE"
+note "publishing to $REPO (remote $REMOTE)"
+
+# apksigner through its jar: the build-tools wrapper is a .bat on Windows.
+apksigner() { java -jar "$BUILD_TOOLS/lib/apksigner.jar" "$@"; }
 
 dry=0; yes=0; notes=""
 while [ $# -gt 0 ]; do
@@ -53,15 +65,15 @@ untracked="$(git ls-files --others --exclude-standard -- app gradle '*.gradle.kt
 branch="$(git rev-parse --abbrev-ref HEAD)"
 [ "$branch" = main ] || blocker "releases are made from main, not $branch"
 
-git fetch --quiet --tags origin || die "git fetch from origin failed"
+git fetch --quiet --tags "$REMOTE" || die "git fetch from $REMOTE failed"
 if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
   die "tag $tag already exists: bump versionName and versionCode first"
 fi
-if gh release view "$tag" >/dev/null 2>&1; then
+if gh release view "$tag" -R "$REPO" >/dev/null 2>&1; then
   die "GitHub release $tag already exists"
 fi
-if [ $dry -eq 0 ] && git rev-parse -q --verify refs/remotes/origin/main >/dev/null; then
-  git merge-base --is-ancestor origin/main HEAD || die "main is behind origin/main: pull first"
+if [ $dry -eq 0 ] && git rev-parse -q --verify "refs/remotes/$REMOTE/main" >/dev/null; then
+  git merge-base --is-ancestor "$REMOTE/main" HEAD || die "main is behind $REMOTE/main: pull first"
 fi
 
 prev="$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)"
@@ -85,7 +97,7 @@ rm -f "$apk"
 $GRADLE -q assembleRelease || die "assembleRelease failed"
 [ -f "$apk" ] || die "no APK at $apk"
 
-certs="$("$BUILD_TOOLS/apksigner" verify --print-certs "$apk")" || die "apksigner rejected $apk"
+certs="$(apksigner verify --print-certs "$apk")" || die "apksigner rejected $apk"
 # Here-strings and sed (not echo | grep -q, head): with pipefail, a reader that
 # exits early turns SIGPIPE into a false failure.
 grep -q "SHA-256 digest: $RELEASE_CERT_SHA256\$" <<<"$certs" ||
@@ -123,14 +135,14 @@ fi
 # --- publish -----------------------------------------------------------------
 if [ $yes -eq 0 ]; then
   [ -t 0 ] || die "no terminal for the confirmation prompt: pass --yes to publish"
-  read -r -p "Push main and publish $tag on GitHub? [y/N] " answer
+  read -r -p "Push main to $REMOTE and publish $tag on $REPO? [y/N] " answer
   case "$answer" in y|Y|yes) ;; *) die "cancelled: nothing published" ;; esac
 fi
 
-note "push main"
-git push origin main
-note "create GitHub release $tag"
-gh release create "$tag" "$stage" --target "$(git rev-parse HEAD)" \
+note "push main to $REMOTE"
+git push "$REMOTE" main
+note "create GitHub release $tag on $REPO"
+gh release create "$tag" "$stage" -R "$REPO" --target "$(git rev-parse HEAD)" \
   --title "$tag" --notes-file "$notes"
-git fetch --quiet --tags origin
-note "done: $(gh release view "$tag" --json url -q .url)"
+git fetch --quiet --tags "$REMOTE"
+note "done: $(gh release view "$tag" -R "$REPO" --json url -q .url)"

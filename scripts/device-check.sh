@@ -12,7 +12,7 @@ set -euo pipefail
 source "$(dirname "$0")/env.sh"
 cd "$ROOT"
 
-PKG=com.kleanthi.obsidianwidget
+PKG="$(sed -n 's/^ *applicationId = "\(.*\)".*/\1/p' app/build.gradle.kts)"
 VAULT=/sdcard/Documents/TestVault
 TOGGLE_TASK="Tap my checkbox to test the toggle"
 POPUP_LINE="Tap this line to open the popup."

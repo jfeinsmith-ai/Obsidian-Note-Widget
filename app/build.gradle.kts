@@ -11,7 +11,9 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.kleanthi.obsidianwidget"
+        // Fork's own ID: its releases are signed with a different key than
+        // kleokl7's, so it installs beside the original instead of failing.
+        applicationId = "com.jfeinsmith.obsidianwidget"
         minSdk = 31
         targetSdk = 34
         versionCode = 14

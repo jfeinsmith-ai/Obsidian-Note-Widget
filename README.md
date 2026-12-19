@@ -1,5 +1,11 @@
 # Obsidian Note Widget
 
+> Fork of [kleokl7/Obsidian-Note-Widget](https://github.com/kleokl7/Obsidian-Note-Widget)
+> with **Tasks query** support (live results of ` ```tasks ` blocks) and a
+> faster vault scan. Releases here are signed with this fork's own key and use
+> the app ID `com.jfeinsmith.obsidianwidget`, so they install beside the
+> original app rather than over it.
+
 Android home-screen widgets for Obsidian notes: rendered markdown, tappable
 task checkboxes, and a popup viewer/editor — without opening Obsidian. Works
 by reading/writing vault files directly; Obsidian Sync picks changes up next

@@ -65,6 +65,12 @@ because uninstalling removes the user's widgets.
 
 ## Releases
 
+This fork publishes its own releases: `git config release.remote fork` makes
+`release.sh` push and publish to the remote named `fork` (default `origin`),
+and the signing certificate is pinned in `scripts/release-cert.sha256`, written
+once by `scripts/make-release-key.sh` (which also creates the git-ignored
+`release.keystore` and `keystore.properties`; it asks for the password itself).
+
 `scripts/release.sh --notes <file>` — reads the version from
 `app/build.gradle.kts`, refuses a dirty tree, a non-main branch, an existing
 tag or a versionCode that didn't go up, runs the check above, builds and
