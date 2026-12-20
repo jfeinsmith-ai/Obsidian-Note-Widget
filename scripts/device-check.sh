@@ -128,7 +128,7 @@ sleep 3
 shot 02-home
 if [ -z "$(bounds "$POPUP_LINE")" ]; then
   fail "no widget showing TestVault/Today.md on the current home page (see 02-home.png)"
-  echo "Place one first: long-press home > Widgets > Obsidian Widget > Today." >&2
+  echo "Place one first: long-press home > Widgets > Obsidian Note & Task Widget > Today." >&2
   exit 2
 fi
 

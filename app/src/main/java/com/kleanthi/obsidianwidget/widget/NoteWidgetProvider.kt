@@ -56,7 +56,7 @@ class NoteWidgetProvider : AppWidgetProvider() {
             val blocks = content?.let { MarkdownParser.parse(it) } ?: emptyList()
 
             val titleName = notePath?.substringAfterLast('/')?.removeSuffix(".md")
-                ?: if (prefNote == WidgetPrefs.DAILY) "Daily note" else "Obsidian Widget"
+                ?: if (prefNote == WidgetPrefs.DAILY) "Daily note" else "Obsidian Note & Task Widget"
             val title = SpannableStringBuilder(titleName)
             if (WidgetPrefs.getShowCount(context, appWidgetId) && blocks.isNotEmpty()) {
                 val open = Outline.openTaskCount(blocks)

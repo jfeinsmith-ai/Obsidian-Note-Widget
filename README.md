@@ -1,6 +1,6 @@
-# Obsidian Note Widget
+# Obsidian Note & Task Widget
 
-> Fork of [kleokl7/Obsidian-Note-Widget](https://github.com/kleokl7/Obsidian-Note-Widget)
+> Based on [kleokl7/Obsidian-Note-Widget](https://github.com/kleokl7/Obsidian-Note-Widget)
 > with **Tasks query** support (live results of ` ```tasks ` blocks) and a
 > faster vault scan. Releases here are signed with this fork's own key and use
 > the app ID `com.jfeinsmith.obsidianwidget`, so they install beside the
@@ -49,8 +49,8 @@ time Obsidian runs.
 1. Download the APK from the [Releases](../../releases) page onto your phone
    and tap it. Allow "install unknown apps" for your file manager when
    prompted.
-2. Open **Obsidian Widget** → *Choose vault folder* → pick your vault.
-3. Long-press the home screen → Widgets → Obsidian Widget → pick a note.
+2. Open **Obsidian Note & Task Widget** → *Choose vault folder* → pick your vault.
+3. Long-press the home screen → Widgets → Obsidian Note & Task Widget → pick a note.
 
 The vault must be in shared storage (a folder a file manager can see), not
 Obsidian's private app storage (Settings → About → Vault location on

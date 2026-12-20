@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Obsidian Widget</string>
+    <string name="app_name">Obsidian Note &amp; Task Widget</string>
 
     <!-- Setup screen -->
     <string name="setup_no_vault">No vault connected yet.</string>
@@ -12,7 +12,7 @@
     <string name="setup_counting">Counting notes…</string>
     <string name="setup_note_count">%1$d notes found.</string>
     <string name="setup_note_count_one">1 note found.</string>
-    <string name="setup_place_hint">To add a widget, long-press your home screen, open Widgets, and pick Obsidian Widget.</string>
+    <string name="setup_place_hint">To add a widget, long-press your home screen, open Widgets, and pick Obsidian Note &amp; Task Widget.</string>
     <string name="setup_widgets_header">Your widgets</string>
     <string name="setup_widgets_header_count">Your widgets (%1$d)</string>
     <string name="setup_no_widgets">No widgets on your home screen yet.</string>
