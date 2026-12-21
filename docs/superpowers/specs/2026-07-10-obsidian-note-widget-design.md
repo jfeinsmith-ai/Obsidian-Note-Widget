@@ -3,6 +3,10 @@
 **Date:** 2026-07-10
 **Status:** Approved (brainstorming session)
 
+> **Historical record:** this is the design for v0.1.0, which has shipped. Some
+> details below are out of date. See `CLAUDE.md` and the source for the current
+> state.
+
 ## What it is
 
 A standalone Android app (Kotlin, min SDK 31 / Android 12) whose only job is
