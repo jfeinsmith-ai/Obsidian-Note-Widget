@@ -17,8 +17,9 @@ minSdk 31, targetSdk 34. This is **not** an Obsidian plugin: there is no
   query parser, filters/sort/group, date expressions, completion and
   recurrence. Pure Kotlin, unit-tested; `RealVaultSmokeTest` runs it over a
   real vault when `VAULT_DIR` is set.
-- `vault/` — SAF file access. `VaultTaskIndex` caches every task line on disk
-  (keyed by mtime); `widget/TaskIndexWorker` scans in the background. The
+- `vault/` — SAF file access. `VaultTaskIndex` caches on disk the full text of
+  every note that contains a task line, and re-reads a note only when its
+  mtime changes; `widget/TaskIndexWorker` scans in the background. The
   widget's RemoteViews factory only reads that cache: scanning a large vault
   there never finished.
 
@@ -32,13 +33,14 @@ minSdk 31, targetSdk 34. This is **not** an Obsidian plugin: there is no
   (`local.properties` or `ANDROID_HOME`).
 - Add `--offline` when the network is unavailable; the Gradle cache holds
   every dependency, lint's included.
-- Lint errors fail the build; the ~24 warnings don't. CI runs the same command
+- Lint errors fail the build; warnings don't. CI runs the same command
   (`.github/workflows/check.yml`).
 
 ## Widget rules (each one broke a release)
 
-- Widget layouts (`widget_note.xml`, `row_task.xml`, `row_text.xml`) may only
-  use RemoteViews-supported classes. A plain `<View>` spacer made launchers
+- Widget layouts (`widget_note.xml`, `row_task.xml`, `row_text.xml`, and
+  `widget_preview.xml` for the launcher's widget picker) may only use
+  RemoteViews-supported classes. A plain `<View>` spacer made launchers
   reject the widget ("Couldn't add widget", v0.4.3–v0.4.4). Lint's
   `RemoteViewLayout` check is fatal, so even `assembleRelease` stops on it.
 - `WidgetConfigActivity` (the launcher's configure flow) keeps the default
@@ -73,9 +75,11 @@ once by `scripts/make-release-key.sh` (which also creates the git-ignored
 
 `scripts/release.sh --notes <file>` — reads the version from
 `app/build.gradle.kts`, refuses a dirty tree, a non-main branch, an existing
-tag or a versionCode that didn't go up, runs the check above, builds and
-verifies the signed APK against the pinned release certificate, then asks
-before it pushes and creates the GitHub release. `--dry-run` stops before
-publishing. Bump `versionCode` and `versionName` together in one commit
+tag or a versionCode that didn't go up, runs the unit tests and
+lint, builds and verifies the signed APK against the pinned release
+certificate, then asks before it pushes and creates the GitHub release.
+Without a terminal the script needs `--yes`, which skips the confirmation.
+Pass it only after the user has approved publishing that version. `--dry-run`
+stops before publishing. Bump `versionCode` and `versionName` together in one commit
 first. Signing needs `keystore.properties` + `release.keystore` in the repo
 root (git-ignored).

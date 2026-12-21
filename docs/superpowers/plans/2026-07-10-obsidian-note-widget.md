@@ -1,6 +1,6 @@
 # Obsidian Note Widget Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **Historical record:** this is the plan for v0.1.0, which has shipped. The unticked steps are not open work, and the versions, IDs, paths and code below are out of date. See `CLAUDE.md` and the source for the current state.
 
 **Goal:** A sideloadable Android app providing home-screen widgets that display a rendered Obsidian note with tappable task checkboxes and a popup markdown editor, reading/writing the vault files directly.
 
